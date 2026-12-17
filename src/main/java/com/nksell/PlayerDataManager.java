@@ -94,7 +94,7 @@ public final class PlayerDataManager {
             yml.save(new File(plugin.getDataFolder(), "players.yml"));
             dirty = false;
         } catch (IOException ex) {
-            plugin.getLogger().severe("Hindi ma-save ang players.yml: " + ex.getMessage());
+            plugin.getLogger().severe("Could not save players.yml: " + ex.getMessage());
         }
     }
 }

@@ -20,7 +20,7 @@ public final class Text {
         symbol = s == null ? "$" : s;
     }
 
-    /** MiniMessage component na walang italic (para sa item names/lore). */
+    /** MiniMessage component without italics (for item names/lore). */
     public static Component c(String s) {
         return MM.deserialize("<!italic>" + s);
     }
@@ -63,7 +63,7 @@ public final class Text {
         return sb.toString();
     }
 
-    /** Tumatanggap ng 1500, 1.5k, 2m, 3b, 1,000 */
+    /** Accepts 1500, 1.5k, 2m, 3b, 1,000 */
     public static double parseAmount(String raw) {
         String s = raw.trim().toLowerCase(Locale.ROOT).replace(",", "").replace("_", "");
         double mul = 1;

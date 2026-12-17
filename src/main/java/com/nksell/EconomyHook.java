@@ -7,8 +7,8 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 import java.lang.reflect.Method;
 
 /**
- * Gumagamit ng Vault economy kung meron (reflection, kaya walang hard dependency).
- * Kung wala, built-in balance ang gagamitin.
+ * Uses the Vault economy when present (via reflection, so there is no hard dependency).
+ * Otherwise the built-in balance is used.
  */
 public final class EconomyHook {
     private final NKsell plugin;
@@ -34,12 +34,12 @@ public final class EconomyHook {
             vault = rsp.getProvider();
             deposit = cls.getMethod("depositPlayer", OfflinePlayer.class, double.class);
             balance = cls.getMethod("getBalance", OfflinePlayer.class);
-            plugin.getLogger().info("Naka-hook sa Vault economy: " + vault.getClass().getSimpleName());
+            plugin.getLogger().info("Hooked into Vault economy: " + vault.getClass().getSimpleName());
         } catch (Exception ex) {
             vault = null;
             if (!warned) {
                 warned = true;
-                plugin.getLogger().warning("Hindi ma-hook ang Vault, built-in economy muna: " + ex.getMessage());
+                plugin.getLogger().warning("Could not hook into Vault, using the built-in economy: " + ex.getMessage());
             }
         }
     }
@@ -56,7 +56,7 @@ public final class EconomyHook {
                 deposit.invoke(vault, p, amount);
                 return;
             } catch (Exception ex) {
-                plugin.getLogger().warning("Vault deposit failed, built-in balance ang ginamit: " + ex.getMessage());
+                plugin.getLogger().warning("Vault deposit failed, used the built-in balance instead: " + ex.getMessage());
             }
         }
         data.addBalance(p.getUniqueId(), amount);

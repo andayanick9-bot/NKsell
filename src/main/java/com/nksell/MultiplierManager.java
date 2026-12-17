@@ -7,8 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Multiplier per category. Habang dumadami ang naibenta mo sa isang category,
- * tumataas ang multiplier (1.1x, 1.2x ... hanggang max).
+ * Multiplier per category. As the total you sell in a category grows,
+ * your multiplier rises (1.1x, 1.2x ... up to the max).
  */
 public final class MultiplierManager {
     private record Rule(double step, double increment, double max) {
@@ -61,7 +61,7 @@ public final class MultiplierManager {
         return level(id, c) >= rules.get(c).maxLevel();
     }
 
-    /** Total na kailangang maibenta (base value) para sa susunod na level. */
+    /** Total (base value) that must be sold to reach the next level. */
     public double nextThreshold(UUID id, Category c) {
         Rule r = rules.get(c);
         return (level(id, c) + 1) * r.step();

@@ -37,7 +37,7 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
             case "nkbalance" -> {
                 Player p = player(sender);
                 if (p != null) {
-                    Text.send(p, "<gray>Balance mo: <gold>" + Text.money(plugin.economy().balance(p)));
+                    Text.send(p, "<gray>Your balance: <gold>" + Text.money(plugin.economy().balance(p)));
                 }
             }
             case "nksell" -> admin(sender, args);
@@ -50,7 +50,7 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
 
     private Player player(CommandSender s) {
         if (s instanceof Player p) return p;
-        Text.send(s, "<red>Para sa players lang ito.");
+        Text.send(s, "<red>This command is for players only.");
         return null;
     }
 
@@ -58,19 +58,19 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
         Material m;
         if (arg.equalsIgnoreCase("hand")) {
             if (!(s instanceof Player p)) {
-                Text.send(s, "<red>Hindi pwede ang 'hand' sa console.");
+                Text.send(s, "<red>'hand' cannot be used from the console.");
                 return null;
             }
             ItemStack hand = p.getInventory().getItemInMainHand();
             if (hand.getType().isAir()) {
-                Text.send(s, "<red>Wala kang hawak na item.");
+                Text.send(s, "<red>You are not holding an item.");
                 return null;
             }
             return hand.getType();
         }
         m = Material.matchMaterial(arg.toUpperCase(Locale.ROOT));
         if (m == null || !plugin.prices().has(m)) {
-            Text.send(s, "<red>Hindi kilalang item: <white>" + arg);
+            Text.send(s, "<red>Unknown item: <white>" + arg);
             return null;
         }
         return m;
@@ -89,7 +89,7 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
         double price = plugin.prices().getPrice(m);
         Category c = plugin.prices().category(m);
         if (price <= 0) {
-            Text.send(sender, "<white>" + Text.pretty(m) + " <red>- hindi mabebenta.");
+            Text.send(sender, "<white>" + Text.pretty(m) + " <red>- cannot be sold.");
             return;
         }
         String extra = "";
@@ -105,11 +105,11 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
 
     private void setPrice(CommandSender sender, String[] args) {
         if (!sender.hasPermission("nksell.admin")) {
-            Text.send(sender, "<red>Wala kang permission.");
+            Text.send(sender, "<red>You do not have permission.");
             return;
         }
         if (args.length != 2) {
-            Text.send(sender, "<yellow>Gamit: /setprice <item|hand> <price>  <gray>(pwede 1500, 1.5k, 2m)");
+            Text.send(sender, "<yellow>Usage: /setprice <item|hand> <price>  <gray>(e.g. 1500, 1.5k, 2m)");
             return;
         }
         Material m = resolve(sender, args[0]);
@@ -118,17 +118,17 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
         try {
             amount = Text.parseAmount(args[1]);
         } catch (NumberFormatException ex) {
-            Text.send(sender, "<red>Maling number: <white>" + args[1]);
+            Text.send(sender, "<red>Invalid number: <white>" + args[1]);
             return;
         }
         if (amount < 0) {
-            Text.send(sender, "<red>Hindi pwedeng negative ang presyo.");
+            Text.send(sender, "<red>The price cannot be negative.");
             return;
         }
         double old = plugin.prices().getPrice(m);
         plugin.prices().setPrice(m, amount);
         Text.send(sender, "<white>" + Text.pretty(m) + "<gray>: <red>" + Text.money(old) + " <gray>-> <green>"
-                + Text.money(amount) + (amount == 0 ? " <gray>(hindi na mabebenta)" : ""));
+                + Text.money(amount) + (amount == 0 ? " <gray>(no longer sellable)" : ""));
     }
 
     // ------------------------------------------------------------------ /multiplier
@@ -137,7 +137,7 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
         Player p = player(sender);
         if (p == null) return;
         UUID id = p.getUniqueId();
-        Text.send(p, "<gold>Multipliers mo:");
+        Text.send(p, "<gold>Your multipliers:");
         for (Category c : Category.values()) {
             double mult = plugin.multipliers().multiplier(id, c);
             double sold = plugin.data().getSold(id, c);
@@ -152,32 +152,32 @@ public final class NKCommands implements CommandExecutor, TabCompleter {
 
     private void admin(CommandSender sender, String[] args) {
         if (!sender.hasPermission("nksell.admin")) {
-            Text.send(sender, "<red>Wala kang permission.");
+            Text.send(sender, "<red>You do not have permission.");
             return;
         }
         if (args.length == 0) {
-            Text.send(sender, "<yellow>/nksell reload <gray>- i-reload ang config at prices");
-            Text.send(sender, "<yellow>/nksell reset <item|hand> <gray>- ibalik sa default na presyo");
-            Text.send(sender, "<yellow>/setprice <item|hand> <price> <gray>- palitan ang presyo");
+            Text.send(sender, "<yellow>/nksell reload <gray>- reload the config and prices");
+            Text.send(sender, "<yellow>/nksell reset <item|hand> <gray>- restore the default price");
+            Text.send(sender, "<yellow>/setprice <item|hand> <price> <gray>- change an item's price");
             return;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload" -> {
                 plugin.reloadAll();
-                Text.send(sender, "<green>Na-reload na ang NKsell.");
+                Text.send(sender, "<green>NKsell reloaded.");
             }
             case "reset" -> {
                 if (args.length < 2) {
-                    Text.send(sender, "<yellow>Gamit: /nksell reset <item|hand>");
+                    Text.send(sender, "<yellow>Usage: /nksell reset <item|hand>");
                     return;
                 }
                 Material m = resolve(sender, args[1]);
                 if (m == null) return;
                 plugin.prices().resetPrice(m);
-                Text.send(sender, "<white>" + Text.pretty(m) + " <gray>ibinalik sa <gold>"
+                Text.send(sender, "<white>" + Text.pretty(m) + " <gray>reset to <gold>"
                         + Text.money(plugin.prices().getPrice(m)));
             }
-            default -> Text.send(sender, "<red>Hindi kilalang subcommand.");
+            default -> Text.send(sender, "<red>Unknown subcommand.");
         }
     }
 

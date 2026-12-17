@@ -49,7 +49,7 @@ public final class NKsell extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Isara ang bukas na sell GUI para maibalik ang items ng players
+        // Close any open sell GUI so players get their items back
         for (Player p : getServer().getOnlinePlayers()) {
             InventoryHolder holder = p.getOpenInventory().getTopInventory().getHolder();
             if (holder instanceof SellGUI.Holder) p.closeInventory();

@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** /meta (farmable crops, highest -> lowest) at /price (lahat ng item). */
+/** /meta (farmable crops, highest -> lowest) and /price (all items). */
 public final class PriceGUI implements Listener {
     public enum Mode {META, ALL}
 
@@ -70,11 +70,11 @@ public final class PriceGUI implements Listener {
             List<String> lore = new ArrayList<>();
             if (mode == Mode.META) lore.add("<dark_gray>Rank #" + (start + i + 1));
             if (price <= 0) {
-                lore.add("<red>Hindi mabebenta");
+                lore.add("<red>Cannot be sold");
             } else {
-                lore.add("<gray>Presyo: <gold>" + Text.money(price));
-                lore.add("<gray>Multiplier mo: <yellow>" + Text.mult(mult));
-                lore.add("<gray>Makukuha mo: <green>" + Text.money(price * mult));
+                lore.add("<gray>Price: <gold>" + Text.money(price));
+                lore.add("<gray>Your multiplier: <yellow>" + Text.mult(mult));
+                lore.add("<gray>You get: <green>" + Text.money(price * mult));
             }
             lore.add("<gray>Category: " + c.colored());
             inv.setItem(i, Items.of(m, "<white>" + Text.pretty(m), lore));
@@ -85,7 +85,7 @@ public final class PriceGUI implements Listener {
         if (page < pages - 1) inv.setItem(NEXT, Items.of(Material.ARROW, "<yellow>Next Page"));
         inv.setItem(INFO, Items.of(Material.PAPER, "<gold>Page " + (page + 1) + "/" + pages,
                 "<gray>" + list.size() + " items",
-                mode == Mode.META ? "<gray>Pinakamataas -> pinakamababa" : "<gray>Pinakamataas -> pinakamababa"));
+                "<gray>Highest -> lowest price"));
         p.openInventory(inv);
     }
 

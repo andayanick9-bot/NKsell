@@ -26,7 +26,7 @@ import java.util.UUID;
 
 public final class SellGUI implements Listener {
     public static final int SIZE = 54;
-    public static final int ITEM_AREA = 45; // slots 0..44 ang lagayan ng items
+    public static final int ITEM_AREA = 45; // slots 0..44 hold the items to sell
     public static final int SELL_SLOT = 48;
     public static final int INFO_SLOT = 49;
     public static final int ALL_SLOT = 50;
@@ -56,14 +56,14 @@ public final class SellGUI implements Listener {
 
     public void open(Player p) {
         Holder h = new Holder();
-        Inventory inv = plugin.getServer().createInventory(h, SIZE, Text.c("<gold><bold>NKsell <dark_gray>- <gray>Ilagay ang ibebenta"));
+        Inventory inv = plugin.getServer().createInventory(h, SIZE, Text.c("<gold><bold>NKsell <dark_gray>- <gray>Place items to sell"));
         h.inv = inv;
         for (int i = ITEM_AREA; i < SIZE; i++) inv.setItem(i, Items.filler());
         inv.setItem(SELL_SLOT, Items.of(Material.LIME_CONCRETE, "<green><bold>SELL",
-                "<gray>I-click para ibenta lahat ng", "<gray>nasa itaas na items."));
+                "<gray>Click to sell all the", "<gray>items above."));
         inv.setItem(ALL_SLOT, Items.of(Material.HOPPER, "<aqua><bold>SELL ALL",
-                "<gray>Ibebenta lahat ng sellable items", "<gray>sa inventory mo.",
-                "<dark_gray>(Hindi kasama ang enchanted /", "<dark_gray>may custom name na items)"));
+                "<gray>Sells every sellable item", "<gray>in your inventory.",
+                "<dark_gray>(Enchanted or custom-named", "<dark_gray>items are skipped)"));
         p.openInventory(inv);
         updatePreview(p, inv);
     }
@@ -75,7 +75,7 @@ public final class SellGUI implements Listener {
         if (plugin.prices().getPrice(it.getType()) <= 0) return false;
         ItemMeta meta = it.getItemMeta();
         if (meta != null) {
-            // Huwag mawala ang laman ng shulker/chest/bundle
+            // Never delete the contents of shulkers/chests/bundles
             if (meta instanceof BlockStateMeta bsm && bsm.hasBlockState()
                     && bsm.getBlockState() instanceof Container c && !c.getInventory().isEmpty()) {
                 return false;
@@ -98,7 +98,7 @@ public final class SellGUI implements Listener {
         return 1.0;
     }
 
-    /** Kinukuwenta (at inaalis kung remove=true) ang mga sellable na item sa slots from..to. */
+    /** Calculates (and removes if remove=true) the sellable items in slots from..to. */
     public SaleResult evaluate(Inventory inv, int from, int to, boolean remove, boolean skipCustom) {
         SaleResult r = new SaleResult();
         for (int i = from; i <= to; i++) {
@@ -127,10 +127,10 @@ public final class SellGUI implements Listener {
         return Text.round2(total);
     }
 
-    /** I-credit ang pera, i-update ang progress, at magpadala ng message. */
+    /** Credits the money, updates progress and sends the messages. */
     public void complete(Player p, SaleResult r) {
         if (r.items <= 0) {
-            Text.send(p, "<red>Walang sellable na item.");
+            Text.send(p, "<red>You have no sellable items.");
             p.playSound(p.getLocation(), Sound.ENTITY_VILLAGER_NO, 1f, 1f);
             return;
         }
@@ -149,7 +149,7 @@ public final class SellGUI implements Listener {
             plugin.data().addSold(id, e.getKey(), e.getValue());
         }
 
-        Text.send(p, "<green>Nabenta mo ang <white>" + r.items + " <green>items for <gold>" + Text.money(total) + "<green>!");
+        Text.send(p, "<green>You sold <white>" + r.items + " <green>items for <gold>" + Text.money(total) + "<green>!");
         for (Map.Entry<Category, Double> e : usedMult.entrySet()) {
             if (e.getValue() > 1.0) {
                 Text.send(p, e.getKey().colored() + " <gray>multiplier: <yellow>" + Text.mult(e.getValue()));
@@ -158,8 +158,8 @@ public final class SellGUI implements Listener {
         for (Category c : r.base.keySet()) {
             int after = plugin.multipliers().level(id, c);
             if (after > levelBefore.get(c)) {
-                Text.send(p, "<gold><bold>LEVEL UP! <reset>" + c.colored() + " <gray>multiplier ay <green>"
-                        + Text.mult(plugin.multipliers().multiplier(id, c)) + " <gray>na!");
+                Text.send(p, "<gold><bold>LEVEL UP! <reset>" + c.colored() + " <gray>multiplier is now <green>"
+                        + Text.mult(plugin.multipliers().multiplier(id, c)) + "<gray>!");
                 p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1.2f);
             }
         }
@@ -170,13 +170,13 @@ public final class SellGUI implements Listener {
         SaleResult r = evaluate(inv, 0, ITEM_AREA - 1, false, false);
         List<String> lore = new ArrayList<>();
         lore.add("<gray>Items: <white>" + r.items);
-        lore.add("<gray>Kikitain mo: <gold>" + Text.money(total(p, r)));
+        lore.add("<gray>You will earn: <gold>" + Text.money(total(p, r)));
         for (Category c : r.base.keySet()) {
             double m = plugin.multipliers().multiplier(p.getUniqueId(), c);
             lore.add(c.colored() + " <gray>(<yellow>" + Text.mult(m) + "<gray>)");
         }
         if (r.skipped > 0) {
-            lore.add("<red>" + r.skipped + " item(s) ang hindi mabebenta");
+            lore.add("<red>" + r.skipped + " item(s) cannot be sold");
         }
         inv.setItem(INFO_SLOT, Items.of(Material.PAPER, "<yellow><bold>Preview", lore));
     }
@@ -201,7 +201,7 @@ public final class SellGUI implements Listener {
                 SaleResult r = evaluate(top, 0, ITEM_AREA - 1, true, false);
                 complete(p, r);
                 if (r.skipped > 0) {
-                    Text.send(p, "<yellow>" + r.skipped + " item(s) ang hindi mabebenta, ibabalik pag sinara mo.");
+                    Text.send(p, "<yellow>" + r.skipped + " item(s) cannot be sold and will be returned when you close the menu.");
                 }
                 updatePreview(p, top);
             } else if (slot == ALL_SLOT) {

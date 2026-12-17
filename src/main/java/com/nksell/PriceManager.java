@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Hawak ng lahat ng sell prices. Bawat item sa laro ay may default price (generated),
- * naka-save sa prices.yml, at pwedeng palitan ng owner gamit ang /setprice.
+ * Holds all sell prices. Every item in the game gets a generated default price,
+ * saved in prices.yml, and the owner can change it with /setprice.
  */
 public final class PriceManager {
     private final NKsell plugin;
@@ -109,7 +109,7 @@ public final class PriceManager {
                 }
             }
         }
-        // Mga bagong item (hal. pag nag-update ang server) -> lagyan ng default
+        // New items (e.g. after a server update) get a default price
         for (Map.Entry<Material, Double> e : defaults.entrySet()) {
             if (!prices.containsKey(e.getKey())) {
                 prices.put(e.getKey(), e.getValue());
@@ -124,7 +124,7 @@ public final class PriceManager {
         plugin.getDataFolder().mkdirs();
         File file = new File(plugin.getDataFolder(), "prices.yml");
         YamlConfiguration yml = new YamlConfiguration();
-        yml.options().setHeader(List.of("NKsell prices. Pwede mong i-edit dito o gamitin ang /setprice <item|hand> <price>. 0 = hindi mabebenta."));
+        yml.options().setHeader(List.of("NKsell prices. Edit here or use /setprice <item|hand> <price>. 0 = not sellable."));
         List<Material> list = new ArrayList<>(prices.keySet());
         list.sort(Comparator.comparing(Material::name));
         for (Material m : list) {
@@ -133,7 +133,7 @@ public final class PriceManager {
         try {
             yml.save(file);
         } catch (IOException ex) {
-            plugin.getLogger().severe("Hindi ma-save ang prices.yml: " + ex.getMessage());
+            plugin.getLogger().severe("Could not save prices.yml: " + ex.getMessage());
         }
     }
 
@@ -169,7 +169,7 @@ public final class PriceManager {
         return categories.getOrDefault(m, Category.OTHERS);
     }
 
-    /** Pinakamataas -> pinakamababa. cat == null = lahat ng item. */
+    /** Highest -> lowest price. cat == null means all items. */
     public List<Material> sorted(Category cat) {
         List<Material> l = new ArrayList<>();
         for (Material m : prices.keySet()) {
@@ -202,7 +202,7 @@ public final class PriceManager {
         }
     }
 
-    /** block = count x base (para walang exploit sa pag-compress). */
+    /** block = count x base (so compressing items cannot be exploited). */
     private void derive(String block, String base, int count) {
         Material b = Material.getMaterial(base);
         Material m = Material.getMaterial(block);
@@ -215,7 +215,7 @@ public final class PriceManager {
         defaults.clear();
         categories.clear();
 
-        // ---------------- FARMABLE CROPS (mataas ang presyo) ----------------
+        // ---------------- FARMABLE CROPS (high prices) ----------------
         bulk(Category.CROPS,
                 "BAMBOO", 800,
                 "SUGAR_CANE", 500,
@@ -313,7 +313,7 @@ public final class PriceManager {
                 "TURTLE_HELMET", 1500, "BOW", 60, "CROSSBOW", 100, "SHIELD", 150, "FISHING_ROD", 50,
                 "SHEARS", 100, "FLINT_AND_STEEL", 100, "FLINT", 15, "STICK", 2, "TORCH", 4,
                 "ENDER_CHEST", 800,
-                // creative-only / hindi obtainable (mataas na presyo; pwede mong gawing 0)
+                // creative-only / unobtainable items (high price; set to 0 to disable)
                 "BEDROCK", 100000, "BARRIER", 100000, "COMMAND_BLOCK", 100000,
                 "CHAIN_COMMAND_BLOCK", 100000, "REPEATING_COMMAND_BLOCK", 100000,
                 "COMMAND_BLOCK_MINECART", 100000, "STRUCTURE_BLOCK", 100000, "STRUCTURE_VOID", 100000,
@@ -322,7 +322,7 @@ public final class PriceManager {
                 "REINFORCED_DEEPSLATE", 100000, "END_PORTAL_FRAME", 100000, "BUDDING_AMETHYST", 100000,
                 "PETRIFIED_OAK_SLAB", 100000, "TEST_BLOCK", 100000, "TEST_INSTANCE_BLOCK", 100000);
 
-        // ---------------- Compressed blocks (9x/4x ng base) ----------------
+        // ---------------- Compressed blocks (9x/4x of the base) ----------------
         derive("IRON_BLOCK", "IRON_INGOT", 9);
         derive("GOLD_BLOCK", "GOLD_INGOT", 9);
         derive("DIAMOND_BLOCK", "DIAMOND", 9);
@@ -348,7 +348,7 @@ public final class PriceManager {
         derive("HONEYCOMB_BLOCK", "HONEYCOMB", 4);
         derive("GLOWSTONE", "GLOWSTONE_DUST", 4);
 
-        // ---------------- Lahat ng natitira: pattern-based ----------------
+        // ---------------- Everything else: pattern-based ----------------
         for (Material m : Material.values()) {
             if (!valid(m) || defaults.containsKey(m)) continue;
             defaults.put(m, Text.round2(patternPrice(m)));
@@ -369,7 +369,7 @@ public final class PriceManager {
         if (n.endsWith("_HEAD") || n.endsWith("_SKULL")) return 2000;
         if (n.startsWith("INFESTED_")) return 100;
 
-        // Ores (deepslate = +10% ng base ore)
+        // Ores (deepslate = +10% of the base ore)
         if (n.endsWith("_ORE")) {
             Material base = Material.getMaterial(n.replace("DEEPSLATE_", ""));
             Double d = base == null ? null : defaults.get(base);
