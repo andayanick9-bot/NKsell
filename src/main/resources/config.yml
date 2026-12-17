@@ -1,0 +1,43 @@
+# NKsell config
+
+currency-symbol: "$"
+
+# Kung may Vault + economy plugin (EssentialsX etc.), yun ang gagamitin.
+# Kung wala, built-in balance ng NKsell ang gagamitin (/nkbalance).
+use-vault: true
+
+# Ilang minuto bago mag-autosave ng player data
+autosave-minutes: 5
+
+# Global multiplier sa lahat ng benta (para i-tune ang economy ng buong server)
+global-sell-multiplier: 1.0
+
+# Ang "Sell All" button ay hindi magbebenta ng enchanted / may custom name / may lore na item
+sell-all-skip-custom-items: true
+
+# Ang sirang tools/armor ay bumababa ang presyo base sa durability.
+# Ito ang pinakamababang porsyento (0.1 = 10%) ng presyo.
+min-durability-factor: 0.1
+
+# Multipliers per category.
+#   step      = kada ilang total na naibenta (base value) sa category na yon, tataas ang level
+#   increment = dagdag na multiplier kada level (0.1 = 1.1x, 1.2x, 1.3x ...)
+#   max       = pinakamataas na multiplier
+# Halimbawa CROPS: kada 100,000 na naibenta, +0.1x, hanggang 10x.
+multipliers:
+  CROPS:
+    step: 100000
+    increment: 0.1
+    max: 10.0
+  MINERALS:
+    step: 250000
+    increment: 0.1
+    max: 10.0
+  MOB_DROPS:
+    step: 100000
+    increment: 0.1
+    max: 10.0
+  OTHERS:
+    step: 50000
+    increment: 0.1
+    max: 10.0

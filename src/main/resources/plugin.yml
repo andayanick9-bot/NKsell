@@ -1,0 +1,51 @@
+name: NKsell
+version: '${project.version}'
+main: com.nksell.NKsell
+api-version: '26.3'
+author: NK
+description: Sell GUI with balanced prices and category multipliers
+softdepend: [Vault]
+
+commands:
+  sell:
+    description: Buksan ang sell GUI
+    usage: /sell
+    permission: nksell.sell
+  meta:
+    description: Listahan ng farmable crops (pinakamataas hanggang pinakamababa)
+    usage: /meta
+    aliases: [crops]
+    permission: nksell.meta
+  price:
+    description: Tingnan ang presyo ng lahat ng item
+    usage: /price [item|hand]
+    permission: nksell.price
+  setprice:
+    description: Palitan ang sell price ng item
+    usage: /setprice <item|hand> <price>
+    aliases: [setsell, setsellprice]
+    permission: nksell.admin
+  multiplier:
+    description: Tingnan ang multipliers mo
+    usage: /multiplier
+    aliases: [mult, nkmult]
+    permission: nksell.sell
+  nkbalance:
+    description: Tingnan ang balance mo
+    usage: /nkbalance
+    aliases: [nkbal]
+    permission: nksell.sell
+  nksell:
+    description: NKsell admin commands
+    usage: /nksell <reload|reset <item>>
+    permission: nksell.admin
+
+permissions:
+  nksell.sell:
+    default: true
+  nksell.meta:
+    default: true
+  nksell.price:
+    default: true
+  nksell.admin:
+    default: op
